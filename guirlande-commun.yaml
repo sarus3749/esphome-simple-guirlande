@@ -85,33 +85,107 @@ light:
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 1s
     gamma_correct: 2.8
+    # Effets pilotés par deux réglages Home Assistant (voir plus bas) :
+    #   vitesse_effets (100 % = vitesse normale) et luminosite_effets (pic).
     effects:
-      - pulse:
+      - lambda:
           name: "Respiration"
-          transition_length: 2s
-          update_interval: 2s
-          min_brightness: 5%
-          max_brightness: 100%
-      - flicker:
+          update_interval: 30ms
+          lambda: |-
+            const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
+            const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
+            const uint32_t periode = (uint32_t) (4000.0f / m);
+            const float ph = (millis() % periode) / (float) periode;
+            const float b = 0.05f + 0.95f * (0.5f - 0.5f * cosf(2.0f * 3.14159265f * ph));
+            auto call = id(guirlande).turn_on();
+            call.set_transition_length(0);
+            call.set_brightness(b * pic);
+            call.perform();
+      - lambda:
+          name: "Battement de cœur"
+          update_interval: 30ms
+          lambda: |-
+            const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
+            const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
+            const uint32_t periode = (uint32_t) (1400.0f / m);
+            const float ph = (millis() % periode) / (float) periode;
+            const float g1 = expf(-powf((ph - 0.10f) / 0.05f, 2.0f));
+            const float g2 = 0.7f * expf(-powf((ph - 0.28f) / 0.05f, 2.0f));
+            const float b = fmaxf(0.03f, fmaxf(g1, g2));
+            auto call = id(guirlande).turn_on();
+            call.set_transition_length(0);
+            call.set_brightness(b * pic);
+            call.perform();
+      - lambda:
           name: "Scintillement"
-          alpha: 95%
-          intensity: 10%
-      - strobe:
+          update_interval: 20ms
+          lambda: |-
+            static uint32_t prochain = 0;
+            if (millis() < prochain) return;
+            const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
+            const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
+            prochain = millis() + (uint32_t) ((40 + random_uint32() % 80) / m);
+            auto call = id(guirlande).turn_on();
+            call.set_transition_length(0);
+            call.set_brightness(pic * (0.55f + 0.45f * random_float()));
+            call.perform();
+      - lambda:
           name: "Clignotant"
-          colors:
-            - state: true
-              brightness: 100%
-              duration: 800ms
-            - state: false
-              duration: 800ms
+          update_interval: 50ms
+          lambda: |-
+            const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
+            const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
+            const uint32_t demi = (uint32_t) (800.0f / m);
+            const bool allume = ((millis() / demi) % 2) == 0;
+            auto call = id(guirlande).turn_on();
+            call.set_transition_length(0);
+            call.set_brightness(allume ? pic : 0.0f);
+            call.perform();
       - lambda:
           name: "Étincelles"
-          update_interval: 150ms
+          update_interval: 20ms
           lambda: |-
+            static uint32_t prochain = 0;
+            if (millis() < prochain) return;
+            const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
+            const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
+            prochain = millis() + (uint32_t) (150.0f / m);
             auto call = id(guirlande).turn_on();
-            call.set_transition_length(120);
-            call.set_brightness(0.1f + 0.9f * random_float());
+            call.set_transition_length((uint32_t) (120.0f / m));
+            call.set_brightness(pic * (0.1f + 0.9f * random_float()));
             call.perform();
+
+# ---------------------------------------------------------------------
+#  Réglages des effets, exposés dans Home Assistant
+# ---------------------------------------------------------------------
+number:
+  - platform: template
+    id: vitesse_effets
+    name: "Vitesse des effets"
+    icon: mdi:speedometer
+    entity_category: config
+    unit_of_measurement: "%"
+    mode: slider
+    min_value: 10
+    max_value: 300
+    step: 5
+    initial_value: 100   # 100 % = vitesse normale
+    optimistic: true
+    restore_value: true
+
+  - platform: template
+    id: luminosite_effets
+    name: "Luminosité des effets"
+    icon: mdi:brightness-percent
+    entity_category: config
+    unit_of_measurement: "%"
+    mode: slider
+    min_value: 5
+    max_value: 100
+    step: 1
+    initial_value: 100   # pic de luminosité pendant un effet
+    optimistic: true
+    restore_value: true
 
 # ---------------------------------------------------------------------
 #  Diagnostic

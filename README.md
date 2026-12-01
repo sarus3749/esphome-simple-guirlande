@@ -9,7 +9,7 @@ Firmware ESPHome pour piloter une **micro guirlande 3 V** (fil de cuivre, à pil
 ## Points forts
 
 - **Luminosité réglable** par PWM, avec une courbe de gamma pour un réglage progressif à l'œil.
-- **Quatre effets** : Respiration, Scintillement, Clignotant, Étincelles.
+- **Cinq effets** : Respiration, Battement de cœur, Scintillement, Clignotant, Étincelles, avec **vitesse** et **luminosité** réglables depuis Home Assistant.
 - **Plafond de luminosité** (`puissance_max`) pour ménager la guirlande.
 - **Démarrage propre** : la guirlande reste éteinte pendant le boot et après une coupure (sauf état mémorisé allumé).
 - **Un seul modèle pour toutes les guirlandes** : chaque guirlande n'est qu'un fichier de 4 substitutions qui charge ce dépôt à distance.
@@ -87,8 +87,12 @@ Première fois au câble : *Install* → *Manual download* → format « Modern 
 | Entité | Catégorie | Rôle |
 |---|---|---|
 | *Micro guirlande* (light) | | Allumer/éteindre, luminosité, effets |
+| Vitesse des effets | Configuration | 10 à 300 % (100 % = vitesse normale) |
+| Luminosité des effets | Configuration | Pic de luminosité pendant un effet, 5 à 100 % |
 | Redémarrer | Configuration | |
 | Signal Wi-Fi | Diagnostic | |
+
+Pendant un effet, c'est `Luminosité des effets` qui fixe le pic. Le curseur de luminosité de la lumière sert hors effet (mode « aucun effet »).
 
 ## Calibrage
 
