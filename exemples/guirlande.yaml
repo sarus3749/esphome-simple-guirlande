@@ -12,4 +12,4 @@ packages:
     url: https://github.com/sarus3749/esphome-simple-guirlande
     ref: main
     files: [guirlande-commun.yaml]
-    refresh: 0s                    # récupère GitHub à chaque compilation
+    refresh: always   # sinon ESPHome garde la configuration en cache 24 h

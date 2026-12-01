@@ -75,12 +75,12 @@ packages:
     url: https://github.com/sarus3749/esphome-simple-guirlande
     ref: main
     files: [guirlande-commun.yaml]
-    refresh: 0s                    # récupère GitHub à chaque compilation
+    refresh: always   # sinon ESPHome garde la configuration en cache 24 h
 ```
 
 Exemple prêt à l'emploi : [`exemples/guirlande.yaml`](exemples/guirlande.yaml).
 
-`refresh: 0s` force la récupération du modèle depuis GitHub à chaque compilation. Sans lui, ESPHome garde la copie en cache jusqu'à un jour. Une fois la guirlande au point, remplacer `ref: main` par un tag ou un commit pour figer une version, et retirer `refresh`.
+`refresh: always` force la récupération du modèle depuis GitHub à chaque compilation. Sans lui, ESPHome garde la copie en cache jusqu'à un jour. Une fois la guirlande au point, remplacer `ref: main` par un tag ou un commit pour figer une version, et retirer `refresh`.
 
 ### 3. Compiler et flasher
 
