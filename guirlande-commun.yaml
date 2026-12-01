@@ -39,8 +39,9 @@ esp8266:
   restore_from_flash: true
 
 preferences:
-  # Écriture en flash au plus toutes les 30 s (usure négligeable).
-  flash_write_interval: 30s
+  # Écriture en flash au plus toutes les 10 s, et seulement sur ordre de l'utilisateur
+  # (les effets n'écrivent rien : set_save(false)).
+  flash_write_interval: 10s
 
 logger:
   level: INFO
@@ -84,6 +85,9 @@ light:
     # Éteinte après une coupure de courant, sinon dernier état mémorisé.
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 1s
+    # Un simple « allumer » après une extinction reprend l'effet qui tournait avant,
+    # y compris après un redémarrage de l'ESP.
+    resume_effect: true
     gamma_correct: 2.8
     # Effets pilotés par deux réglages Home Assistant (voir plus bas) :
     #   vitesse_effets (100 % = vitesse normale) et luminosite_effets (pic).
@@ -100,6 +104,7 @@ light:
             auto call = id(guirlande).turn_on();
             call.set_transition_length(0);
             call.set_brightness(b * pic);
+            call.set_save(false);   // ne pas user la flash : l'état n'est mémorisé que sur ordre de l'utilisateur
             call.perform();
       - lambda:
           name: "Battement de cœur"
@@ -115,6 +120,7 @@ light:
             auto call = id(guirlande).turn_on();
             call.set_transition_length(0);
             call.set_brightness(b * pic);
+            call.set_save(false);   // ne pas user la flash : l'état n'est mémorisé que sur ordre de l'utilisateur
             call.perform();
       - lambda:
           name: "Scintillement"
@@ -128,6 +134,7 @@ light:
             auto call = id(guirlande).turn_on();
             call.set_transition_length(0);
             call.set_brightness(pic * (0.55f + 0.45f * random_float()));
+            call.set_save(false);   // ne pas user la flash : l'état n'est mémorisé que sur ordre de l'utilisateur
             call.perform();
       - lambda:
           name: "Clignotant"
@@ -140,6 +147,7 @@ light:
             auto call = id(guirlande).turn_on();
             call.set_transition_length(0);
             call.set_brightness(allume ? pic : 0.0f);
+            call.set_save(false);   // ne pas user la flash : l'état n'est mémorisé que sur ordre de l'utilisateur
             call.perform();
       - lambda:
           name: "Étincelles"
@@ -153,6 +161,7 @@ light:
             auto call = id(guirlande).turn_on();
             call.set_transition_length((uint32_t) (120.0f / m));
             call.set_brightness(pic * (0.1f + 0.9f * random_float()));
+            call.set_save(false);   // ne pas user la flash : l'état n'est mémorisé que sur ordre de l'utilisateur
             call.perform();
 
 # ---------------------------------------------------------------------

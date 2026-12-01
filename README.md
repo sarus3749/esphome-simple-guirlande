@@ -10,6 +10,7 @@ Firmware ESPHome pour piloter une **micro guirlande 3 V** (fil de cuivre, à pil
 
 - **Luminosité réglable** par PWM, avec une courbe de gamma pour un réglage progressif à l'œil.
 - **Cinq effets** : Respiration, Battement de cœur, Scintillement, Clignotant, Étincelles, avec **vitesse** et **luminosité** réglables depuis Home Assistant.
+- **Reprise de l'effet** : un simple « allumer » après une extinction (automatisation, bouton) relance l'effet qui tournait, y compris après un redémarrage.
 - **Plafond de luminosité** (`puissance_max`) pour ménager la guirlande.
 - **Démarrage propre** : la guirlande reste éteinte pendant le boot et après une coupure (sauf état mémorisé allumé).
 - **Un seul modèle pour toutes les guirlandes** : chaque guirlande n'est qu'un fichier de 4 substitutions qui charge ce dépôt à distance.
