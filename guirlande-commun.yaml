@@ -88,6 +88,18 @@ light:
     # Un simple « allumer » après une extinction reprend l'effet qui tournait avant,
     # y compris après un redémarrage de l'ESP.
     resume_effect: true
+    # Filet de sécurité : si l'allumage n'a pas relancé l'effet (selon la commande
+    # envoyée par Home Assistant), on le relance ici avec l'effet mémorisé.
+    on_turn_on:
+      - delay: 300ms
+      - lambda: |-
+          const uint8_t i = id(effet_memorise);
+          // Les effets sont numérotés 1 à 5 dans l'ordre de la liste ci-dessous.
+          if (i >= 1 && i <= 5 && id(guirlande).get_current_effect_index() == 0) {
+            auto call = id(guirlande).turn_on();
+            call.set_effect((uint32_t) i);
+            call.perform();
+          }
     gamma_correct: 2.8
     # Effets pilotés par deux réglages Home Assistant (voir plus bas) :
     #   vitesse_effets (100 % = vitesse normale) et luminosite_effets (pic).
@@ -96,6 +108,7 @@ light:
           name: "Respiration"
           update_interval: 30ms
           lambda: |-
+            id(effet_memorise) = 1;   // mémorise l'effet en cours
             const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
             const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
             const uint32_t periode = (uint32_t) (4000.0f / m);
@@ -110,6 +123,7 @@ light:
           name: "Battement de cœur"
           update_interval: 30ms
           lambda: |-
+            id(effet_memorise) = 2;   // mémorise l'effet en cours
             const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
             const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
             const uint32_t periode = (uint32_t) (1400.0f / m);
@@ -126,6 +140,7 @@ light:
           name: "Scintillement"
           update_interval: 20ms
           lambda: |-
+            id(effet_memorise) = 3;   // mémorise l'effet en cours
             static uint32_t prochain = 0;
             if (millis() < prochain) return;
             const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
@@ -140,6 +155,7 @@ light:
           name: "Clignotant"
           update_interval: 50ms
           lambda: |-
+            id(effet_memorise) = 4;   // mémorise l'effet en cours
             const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
             const float pic = isnan(id(luminosite_effets).state) ? 1.0f : id(luminosite_effets).state / 100.0f;
             const uint32_t demi = (uint32_t) (800.0f / m);
@@ -153,6 +169,7 @@ light:
           name: "Étincelles"
           update_interval: 20ms
           lambda: |-
+            id(effet_memorise) = 5;   // mémorise l'effet en cours
             static uint32_t prochain = 0;
             if (millis() < prochain) return;
             const float m = fmaxf(id(vitesse_effets).state, 10.0f) / 100.0f;
@@ -195,6 +212,28 @@ number:
     initial_value: 100   # pic de luminosité pendant un effet
     optimistic: true
     restore_value: true
+
+# ---------------------------------------------------------------------
+#  Mémoire de l'effet (1 à 5, 0 = aucun) : survit aux coupures de courant
+# ---------------------------------------------------------------------
+globals:
+  - id: effet_memorise
+    type: uint8_t
+    restore_value: true
+    initial_value: "0"
+
+interval:
+  # Si la lumière reste allumée sans effet plus de 3 s, c'est que l'effet a été
+  # retiré volontairement : on l'oublie, le prochain allumage sera sans effet.
+  - interval: 1s
+    then:
+      - lambda: |-
+          static uint8_t sans_effet = 0;
+          if (id(guirlande).remote_values.is_on() && id(guirlande).get_current_effect_index() == 0) {
+            if (++sans_effet >= 3) id(effet_memorise) = 0;
+          } else {
+            sans_effet = 0;
+          }
 
 # ---------------------------------------------------------------------
 #  Diagnostic
