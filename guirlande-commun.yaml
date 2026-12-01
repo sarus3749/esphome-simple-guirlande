@@ -1,0 +1,128 @@
+# =====================================================================
+#  Micro guirlande 3 V : ESP01 (ESP8266, 1 Mo) + MOSFET IRLZ44N
+#  Paquet commun, inclus à distance par chaque fichier de guirlande :
+#    packages:
+#      commun: github://sarus3749/esphome-simple-guirlande/guirlande-commun.yaml@main
+#  https://github.com/sarus3749/esphome-simple-guirlande
+#
+#  Principe :
+#   - la guirlande est reliée au 3,3 V (via une petite résistance R1) et
+#     commutée côté masse par un IRLZ44N (MOSFET N « logic level ») ;
+#   - l'ESP01 commande la gâchette en PWM : luminosité réglable et effets
+#     (respiration, scintillement, clignotement, étincelles) ;
+#   - la luminosité maximale se plafonne avec `puissance_max`.
+#
+#  Substitutions attendues (définies dans le fichier de la guirlande) :
+#   name, friendly_name, led_pin, log_baud_rate
+#  Substitutions facultatives :
+#   puissance_max (100%), pwm_frequency (1000Hz)
+# =====================================================================
+
+substitutions:
+  # Plafond de luminosité : fraction maximale du rapport cyclique PWM.
+  # À baisser si la guirlande est trop vive ou chauffe (voir README).
+  puissance_max: "100%"
+  # Le PWM de l'ESP8266 est logiciel : rester à 1 kHz au plus.
+  pwm_frequency: 1000Hz
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  # Affiché dans Home Assistant (infos de l'appareil).
+  project:
+    name: sarus3749.simple-guirlande
+    version: "1.0.0"
+
+esp8266:
+  board: esp01_1m
+  # Retrouve l'état allumé/éteint et la luminosité après une coupure.
+  restore_from_flash: true
+
+preferences:
+  # Écriture en flash au plus toutes les 30 s (usure négligeable).
+  flash_write_interval: 30s
+
+logger:
+  level: INFO
+  # Si led_pin est GPIO1 (TX) ou GPIO3 (RX), mettre baud_rate: 0.
+  baud_rate: ${log_baud_rate}
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    # Mises à jour OTA chiffrées avec la même clé que l'API (ESPHome ≥ 2026.11).
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi-iot_ssid
+  password: !secret wifi-iot_password
+  # Pas de point d'accès de secours ni de portail captif : sur un ESP01
+  # (1 Mo), la place libre doit rester ≥ taille du firmware pour l'OTA.
+
+# ---------------------------------------------------------------------
+#  Sortie PWM vers la gâchette de l'IRLZ44N
+# ---------------------------------------------------------------------
+output:
+  - platform: esp8266_pwm
+    id: guirlande_pwm
+    pin: ${led_pin}
+    frequency: ${pwm_frequency}
+    max_power: ${puissance_max}
+
+# ---------------------------------------------------------------------
+#  Entité principale : la guirlande, avec ses effets
+# ---------------------------------------------------------------------
+light:
+  - platform: monochromatic
+    id: guirlande
+    name: None            # l'entité prend le nom de l'appareil
+    icon: mdi:string-lights
+    output: guirlande_pwm
+    # Éteinte après une coupure de courant, sinon dernier état mémorisé.
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+    gamma_correct: 2.8
+    effects:
+      - pulse:
+          name: "Respiration"
+          transition_length: 2s
+          update_interval: 2s
+          min_brightness: 5%
+          max_brightness: 100%
+      - flicker:
+          name: "Scintillement"
+          alpha: 95%
+          intensity: 10%
+      - strobe:
+          name: "Clignotant"
+          colors:
+            - state: true
+              brightness: 100%
+              duration: 800ms
+            - state: false
+              duration: 800ms
+      - lambda:
+          name: "Étincelles"
+          update_interval: 150ms
+          lambda: |-
+            auto call = id(guirlande).turn_on();
+            call.set_transition_length(120);
+            call.set_brightness(0.1f + 0.9f * random_float());
+            call.perform();
+
+# ---------------------------------------------------------------------
+#  Diagnostic
+# ---------------------------------------------------------------------
+sensor:
+  - platform: wifi_signal
+    name: "Signal Wi-Fi"
+    update_interval: 60s
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Redémarrer"
+    entity_category: config

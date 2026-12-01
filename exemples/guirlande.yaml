@@ -1,0 +1,11 @@
+# Micro guirlande 3 V : seules les substitutions changent d'une guirlande à l'autre.
+# La logique vient du dépôt GitHub (version figée par le tag après @).
+substitutions:
+  name: guirlande-micro            # nom réseau (minuscules, tirets)
+  friendly_name: Micro guirlande   # nom de l'appareil dans Home Assistant
+  led_pin: GPIO3                   # broche reliée à la gâchette de l'IRLZ44N (RX)
+  log_baud_rate: "0"               # "0" obligatoire si led_pin est GPIO1 ou GPIO3
+  # puissance_max: "80%"           # facultatif : plafond de luminosité
+
+packages:
+  commun: github://sarus3749/esphome-simple-guirlande/guirlande-commun.yaml@main
