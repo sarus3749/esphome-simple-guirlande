@@ -1,0 +1,11 @@
+Designator,Value,MPN,Quantity,Description,Notes
+U1,ESP-01 1 Mo,,1,Module ESP-01 (ESP8266) 1 Mo de flash,Carte esp01_1m
+Q1,IRLZ44N,IRLZ44NPBF,1,MOSFET N logic level TO-220,Commutation côté masse de la guirlande
+U2,AMS1117-3.3,AMS1117-3.3,1,Régulateur 3.3 V,Alimente l'ESP01 et la guirlande
+R1,10 Ω,,1,Résistance série guirlande,Facultatif : fil (0 Ω) pour le maximum de luminosité - voir README
+R2,10 kΩ,,1,Résistance de rappel gâchette vers GND,Garde la guirlande éteinte au démarrage
+R3,10 kΩ,,1,Rappel GPIO0 vers 3.3 V,Conseillé
+C2,100 µF,,1,Condensateur électrolytique sortie du régulateur,
+PS1,Alimentation 5 V 1 A,,1,Alimentation 5 V continue 1 A ou plus,
+LED1,Micro guirlande 3 V,,1,Micro guirlande LED fil de cuivre 3 V,
+PRG1,Adaptateur USB-série 3.3 V,,1,Programmeur pour ESP-01,Outil : premier flash au câble seulement

@@ -22,6 +22,8 @@ Firmware ESPHome pour piloter une **micro guirlande 3 V** (fil de cuivre, à pil
 - **R1** : 10 Ω en série avec la guirlande (voir [Calibrage](#calibrage)). **R2** : 10 kΩ entre gâchette et masse.
 - **C2** : 100 µF sur la sortie du régulateur.
 
+La liste complète est dans [`bom/bom-wledger.csv`](bom/bom-wledger.csv), au format d'import de [WLedger](https://github.com/sarus3749/wledger) (*Projets* → import de BOM CSV).
+
 ## Câblage
 
 La guirlande est reliée au 3,3 V (via R1) et **commutée côté masse** : son fil « − » va au drain de l'IRLZ44N, la source est à la masse, la gâchette est commandée par l'ESP01.
@@ -117,6 +119,7 @@ Ces valeurs sont un point de départ : la résistance interne des micro guirland
 | [`guirlande-commun.yaml`](guirlande-commun.yaml) | Le modèle : toute la logique, chargé à distance |
 | [`exemples/guirlande.yaml`](exemples/guirlande.yaml) | Le fichier à créer pour une guirlande |
 | [`exemples/secrets.yaml.exemple`](exemples/secrets.yaml.exemple) | Les clés à mettre dans votre `secrets.yaml` |
+| [`bom/bom-wledger.csv`](bom/bom-wledger.csv) | Liste des composants, importable dans WLedger |
 | [`docs/`](docs/) | Schéma de câblage (SVG + PNG) |
 
 ## Licence
