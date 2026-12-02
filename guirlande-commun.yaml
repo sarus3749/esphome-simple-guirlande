@@ -95,7 +95,10 @@ light:
       - lambda: |-
           const uint8_t i = id(effet_memorise);
           // Les effets sont numérotés 1 à 5 dans l'ordre de la liste ci-dessous.
-          if (i >= 1 && i <= 5 && id(guirlande).get_current_effect_index() == 0) {
+          // Ne rien faire si la lumière a été éteinte pendant le délai (allumage puis
+          // extinction rapprochés) : sinon elle se rallumerait toute seule.
+          if (id(guirlande).remote_values.is_on() && i >= 1 && i <= 5 &&
+              id(guirlande).get_current_effect_index() == 0) {
             auto call = id(guirlande).turn_on();
             call.set_effect((uint32_t) i);
             call.perform();
